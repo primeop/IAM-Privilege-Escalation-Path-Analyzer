@@ -21,6 +21,80 @@ IAM Pathfinder is a **defensive** tool. It does not call AWS, touch live infrast
 
 The privilege-escalation catalog encodes publicly documented patterns from [Rhino Security Labs' "AWS IAM Privilege Escalation Methods"](https://rhinosecuritylabs.com/aws/aws-privilege-escalation-methods-mitigation/) and related defensive research. Each finding ships with a concrete remediation.
 
+## Architecture
+
+Policy JSON flows left-to-right: it is **loaded** into normalized models, fanned out across four independent **detection checks**, merged into a single ranked **findings** stream, and rendered into the format you ask for. The detection layer is the only place that holds security logic; everything else is plumbing.
+
+```mermaid
+flowchart LR
+    subgraph IN["Input"]
+        A["Policy JSON<br/>identity / trust"]
+        B["Principal bundles<br/>name + policy + trust"]
+        C["Directory of *.json"]
+    end
+
+    A --> L
+    B --> L
+    C --> L
+
+    subgraph CORE["iam_pathfinder"]
+        L["loader.py<br/>discover &amp; parse"]
+        M["models.py<br/>normalize Statement /<br/>PolicyDocument / Principal"]
+        L --> M
+
+        subgraph ENG["engine.py — orchestration"]
+            direction TB
+            W["checks/wildcards.py"]
+            T["checks/trust.py"]
+            P["checks/privesc.py"]
+            G["graph.py<br/>multi-step path search"]
+        end
+        M --> W
+        M --> T
+        M --> P
+        M --> G
+
+        CAT["techniques.py<br/>~22 priv-esc patterns"]
+        MAT["matching.py<br/>wildcard / ARN matching"]
+        CAT -.-> P
+        MAT -.-> W
+        MAT -.-> P
+        MAT -.-> G
+
+        F["findings.py<br/>Finding + Severity<br/>(sort &amp; rank)"]
+        W --> F
+        T --> F
+        P --> F
+        G --> F
+    end
+
+    subgraph OUT["report/"]
+        R1["text.py"]
+        R2["json_out.py"]
+        R3["sarif.py"]
+    end
+
+    F --> R1
+    F --> R2
+    F --> R3
+
+    R1 --> CLI["cli.py<br/>stdout / file<br/>exit code"]
+    R2 --> CLI
+    R3 --> CLI
+```
+
+**Flow in one line:** `loader → models → engine{wildcards, trust, privesc, graph} → findings → report{text|json|sarif} → cli`.
+
+| Layer | Module(s) | Responsibility |
+|---|---|---|
+| Ingestion | `loader.py`, `models.py` | Discover files, parse JSON, normalize the permissive AWS shapes into typed `Statement` / `PolicyDocument` / `Principal` objects. |
+| Matching | `matching.py` | Case-insensitive `*`/`?` wildcard matching for actions and ARNs — the primitive every check relies on. |
+| Detection | `checks/*`, `graph.py` | The four independent analyzers. `privesc.py` is data-driven by `techniques.py`; `graph.py` does cross-principal reachability to admin. |
+| Catalog | `techniques.py` | Declarative catalog of documented escalation patterns (AND/OR action groups + remediation + references). |
+| Findings | `findings.py` | Unified `Finding` model, `Severity` enum, severity ranking/sorting. |
+| Reporting | `report/*` | Render findings to human text, JSON, or SARIF 2.1.0. |
+| Interface | `cli.py` | Argument parsing, severity filtering, output routing, CI exit codes. |
+
 ## Install
 
 ```bash
