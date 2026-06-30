@@ -1,0 +1,19 @@
+{
+  "name": "support-engineer",
+  "kind": "user",
+  "policy": {
+    "Version": "2012-10-17",
+    "Statement": [
+      {
+        "Sid": "TooMuchIam",
+        "Effect": "Allow",
+        "Action": [
+          "iam:CreatePolicyVersion",
+          "iam:AttachUserPolicy",
+          "iam:CreateAccessKey"
+        ],
+        "Resource": "*"
+      }
+    ]
+  }
+}

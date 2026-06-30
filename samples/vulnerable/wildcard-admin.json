@@ -1,0 +1,15 @@
+{
+  "name": "break-glass-too-broad",
+  "kind": "role",
+  "policy": {
+    "Version": "2012-10-17",
+    "Statement": [
+      {
+        "Sid": "AllowEverything",
+        "Effect": "Allow",
+        "Action": "*",
+        "Resource": "*"
+      }
+    ]
+  }
+}

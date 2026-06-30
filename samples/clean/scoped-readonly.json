@@ -1,0 +1,31 @@
+{
+  "name": "billing-readonly",
+  "kind": "role",
+  "policy": {
+    "Version": "2012-10-17",
+    "Statement": [
+      {
+        "Sid": "ReadBilling",
+        "Effect": "Allow",
+        "Action": [
+          "ce:GetCostAndUsage",
+          "budgets:ViewBudget"
+        ],
+        "Resource": "arn:aws:budgets::123456789012:budget/monthly"
+      }
+    ]
+  },
+  "trust": {
+    "Version": "2012-10-17",
+    "Statement": [
+      {
+        "Effect": "Allow",
+        "Principal": { "AWS": "arn:aws:iam::123456789012:role/finance-portal" },
+        "Action": "sts:AssumeRole",
+        "Condition": {
+          "StringEquals": { "sts:ExternalId": "finance-portal-prod" }
+        }
+      }
+    ]
+  }
+}

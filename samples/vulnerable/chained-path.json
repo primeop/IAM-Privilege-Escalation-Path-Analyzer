@@ -1,0 +1,72 @@
+[
+  {
+    "name": "developer",
+    "kind": "role",
+    "policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "AssumeDeploy",
+          "Effect": "Allow",
+          "Action": "sts:AssumeRole",
+          "Resource": "arn:aws:iam::123456789012:role/deploy-role"
+        }
+      ]
+    },
+    "trust": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Effect": "Allow",
+          "Principal": { "AWS": "arn:aws:iam::123456789012:root" },
+          "Action": "sts:AssumeRole"
+        }
+      ]
+    }
+  },
+  {
+    "name": "deploy-role",
+    "kind": "role",
+    "policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "CanGrantAdmin",
+          "Effect": "Allow",
+          "Action": "iam:AttachRolePolicy",
+          "Resource": "*"
+        }
+      ]
+    },
+    "trust": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Effect": "Allow",
+          "Principal": { "AWS": "arn:aws:iam::123456789012:role/developer" },
+          "Action": "sts:AssumeRole"
+        }
+      ]
+    }
+  },
+  {
+    "name": "org-admin",
+    "kind": "role",
+    "policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        { "Effect": "Allow", "Action": "*", "Resource": "*" }
+      ]
+    },
+    "trust": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Effect": "Allow",
+          "Principal": { "AWS": "arn:aws:iam::123456789012:role/deploy-role" },
+          "Action": "sts:AssumeRole"
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,24 @@
+{
+  "name": "lambda-deployer-scoped",
+  "kind": "role",
+  "policy": {
+    "Version": "2012-10-17",
+    "Statement": [
+      {
+        "Sid": "PassOnlyLambdaExecRole",
+        "Effect": "Allow",
+        "Action": "iam:PassRole",
+        "Resource": "arn:aws:iam::123456789012:role/lambda-exec-orders",
+        "Condition": {
+          "StringEquals": { "iam:PassedToService": "lambda.amazonaws.com" }
+        }
+      },
+      {
+        "Sid": "DeploySpecificFunction",
+        "Effect": "Allow",
+        "Action": "lambda:UpdateFunctionCode",
+        "Resource": "arn:aws:lambda:us-east-1:123456789012:function:orders-*"
+      }
+    ]
+  }
+}

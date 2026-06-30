@@ -1,0 +1,25 @@
+{
+  "name": "ci-deployer",
+  "kind": "role",
+  "policy": {
+    "Version": "2012-10-17",
+    "Statement": [
+      {
+        "Sid": "PassAnyRole",
+        "Effect": "Allow",
+        "Action": "iam:PassRole",
+        "Resource": "*"
+      },
+      {
+        "Sid": "ManageLambda",
+        "Effect": "Allow",
+        "Action": [
+          "lambda:CreateFunction",
+          "lambda:InvokeFunction",
+          "lambda:UpdateFunctionCode"
+        ],
+        "Resource": "*"
+      }
+    ]
+  }
+}
