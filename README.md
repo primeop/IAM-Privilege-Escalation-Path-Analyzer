@@ -1,6 +1,6 @@
 # IAM Pathfinder
 
-[![CI](https://github.com/kamalesh/iam-pathfinder/actions/workflows/ci.yml/badge.svg)](https://github.com/kamalesh/iam-pathfinder/actions/workflows/ci.yml)
+
 [![Python](https://img.shields.io/badge/python-3.9%2B-blue)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
